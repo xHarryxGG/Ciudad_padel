@@ -1,0 +1,51 @@
+{% extends "./index.html" %}
+
+{% block title %} Edición de Libro {% endblock %}
+
+{% block body %}
+
+<div class="edicion">
+    <h2>Edición de Producto</h2>
+    <div class="card">
+        <div class="card-body">
+            <form action="/editarProducto/" method="POST">{% csrf_token %}
+                <div class="form-group">
+                    <input type="text" id="txtCodigoProducto" name="txtCodigoProducto"  value="{{producto.codigo}}" class="form-control" placeholder="Código..."
+                        maxlength="25" required readonly>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="txtNombre" name="txtNombre"  value="{{producto.nombre}}" class="form-control" placeholder="Nombre..."
+                        maxlength="50" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="txtDescripcion" name="txtDescripcion" value="{{producto.descripcion}}" class="form-control" placeholder="Descripcion..."
+                        maxlength="100">
+                </div>
+                <div class="form-group">
+                    <input type="number" step="0.01" id="txtCosto" name="txtCosto" value="{{producto.costo}}" class="form-control" placeholder="Costo..."
+                        maxlength="20" required>
+                </div>
+                 <div class="form-group">
+                    <input type="number" step="0.01" id="txtPrecio" name="txtPrecio" value="{{producto.precio}}" class="form-control" placeholder="Precio..."
+                        maxlength="20" required>
+                </div>
+                <div class="form-group">
+                    <input type="number" id="txtCantidad" name="txtCantidad" value="{{producto.cantidad}}" class="form-control" placeholder="Cantidad..."
+                        maxlength="6" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="txtCategoria" name="txtCategoria" value="{{producto.categoria}}" class="form-control" placeholder="Categoría..."
+                        maxlength="40">
+                </div>
+                <div class="form-group">
+                    <button type="submit">
+                        Guardar
+                        <span class="overlay"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,120 @@
+.container-sections {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 20px; // Add gap between sections
+    margin: 20px 0;
+    padding: 0 120px;
+
+    a {
+        text-decoration: none;
+    }
+
+    .section{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        width: 250px; 
+        height: 220px;
+        border-radius: 10px;
+        color: aliceblue;
+        font-size: large;
+
+        .img-container {
+            margin-bottom: 5px;
+
+            img {
+                width: 50px;
+            }
+        }
+    }
+
+    .section:hover {
+        filter: brightness(0.7);
+        transition: 0.5s;
+        cursor: pointer;
+
+        img {
+            width: 60px;
+        }
+    }
+
+    #realizar-compra {
+        background-color: #FA5F49;
+    }
+
+
+    #realizar-compra {
+        background-color: #FA5F49;
+    }
+
+    #clientes {
+        background-color: #F9A59A;
+    }
+
+    #productos {
+        background-color: #e9c47b;
+    }
+
+    #ventas {
+        background-color: #F164FF;
+    }
+
+    #deudas {
+        background-color: #95B8F6;
+    }
+
+    #reportes {
+        background-color: #BB9AB3;
+    }
+
+}
+
+@media (max-width: 1100px) {
+    .container-sections {
+        padding: 0px 0px;
+    }
+
+}
+
+@media (max-width: 880px) {
+    .section{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        height: 150px !important;
+        border-radius: 10px;
+        color: aliceblue;
+        font-size: large;
+
+        .img-container {
+            margin-bottom: 5px;
+
+            img {
+                width: 50px;
+            }
+        }
+    }
+}
+
+@media (max-width: 600px) {
+    .section{
+        width: 150px !important; 
+        height: 150px !important;
+        border-radius: 10px;
+        color: aliceblue;
+        font-size: medium;
+
+        .img-container {
+            margin-bottom: 5px;
+
+            img {
+                width: 40px;
+            }
+        }
+    }
+}

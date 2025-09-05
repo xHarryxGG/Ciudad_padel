@@ -1,0 +1,153 @@
+{% extends "./index.html" %}
+
+{% block title %} REPORTES {% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">Reportes de Ganancias y Productos Más Vendidos</h1>
+
+    <!-- Resumen de Ganancias -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Ganancia Diaria</h5>
+                    <p class="card-text display-4">${{ daily_profit|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Ganancia Semanal</h5>
+                    <p class="card-text display-4">${{ weekly_profit|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Ganancia Mensual</h5>
+                    <p class="card-text display-4">${{ monthly_profit|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfica de Ganancias Semanales -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Ganancias de los Últimos 7 Días</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Productos Más Vendidos -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Productos Más Vendidos</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="bestSellingChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Productos Más Vendidos -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Lista de Productos Más Vendidos</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad Vendida</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in best_selling %}
+                            <tr>
+                                <td>{{ product.nombre }}</td>
+                                <td>{{ product.total_vendido }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gráfica de ganancias semanales
+    const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+    const weeklyChart = new Chart(weeklyCtx, {
+        type: 'line',
+        data: {
+            labels: JSON.parse('{{ weekly_labels|escapejs }}'),
+            datasets: [{
+                label: 'Ganancia Diaria',
+                data: JSON.parse('{{ weekly_data|escapejs }}'),
+                borderColor: 'rgba(75, 192, 192, 1)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Gráfica de productos más vendidos
+    const bestSellingCtx = document.getElementById('bestSellingChart').getContext('2d');
+    const bestSellingData = JSON.parse('{{ best_selling_json|escapejs }}');
+    const bestSellingLabels = bestSellingData.map(item => item.nombre);
+    const bestSellingValues = bestSellingData.map(item => item.total_vendido);
+
+    const bestSellingChart = new Chart(bestSellingCtx, {
+        type: 'bar',
+        data: {
+            labels: bestSellingLabels,
+            datasets: [{
+                label: 'Cantidad Vendida',
+                data: bestSellingValues,
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

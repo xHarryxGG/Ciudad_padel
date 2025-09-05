@@ -1,0 +1,60 @@
+{% extends "./index.html" %}
+
+{% block title %} Gestión de Ventas {% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-xl-16">
+        <h2 class="d-flex  justify-content-center">Listado de Ventas</h2>
+        <div class="table-responsive py-2">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th class="text-center">#</th>
+                        <th class="text-center">ID</th>
+                        <th class="text-center">Cliente</th>
+                        <th class="text-center">Producto</th>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-center">Monto</th>
+                        <th class="text-center">Fecha</th>
+                        <th class="text-center">Opciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in ventas %}
+                    <tr>
+                        <td>{{forloop.counter}}</td>
+                        <td>{{c.id}}</td>
+                        <td>{{c.cliente}}</td>
+                        <td>{{c.producto}}</td>
+                        <td>{{c.cantidad}}</td>
+                        <td>{{c.monto}}</td>
+                        <td>{{c.fecha}}</td>
+                        <td>
+                            <a href="../eliminarVenta/{{c.id}}" class="btn btn-danger btnEliminacion">
+                                <img src="../static/images/eliminar.svg" alt="eliminar" width="20px">
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% for a in alquileres_venta %}
+                    <tr>
+                        <td>{{forloop.counter|add:ventas|length}}</td>
+                        <td>{{a.id}}</td>
+                        <td>{{a.cliente}}</td>
+                        <td>Alquiler {{a.turno}} ({{a.tiempo}}h)</td>
+                        <td>1</td>
+                        <td>{{a.fecha}}</td>
+                        <td>
+                            <a href="../eliminarAlquilerVenta/{{a.id}}" class="btn btn-danger btnEliminacion">
+                                <img src="../static/images/eliminar.svg" alt="eliminar" width="20px">
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

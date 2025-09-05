@@ -1,0 +1,41 @@
+{% extends "./index.html" %}
+
+{% block title %} Edición de Estudiantes {% endblock %}
+
+{% block body %}
+
+<div class="edicion">
+    <h2>Edición de Cliente</h2>
+    <div class="card">
+        <div class="card-body">
+            <form action="/editarCliente/" method="POST">{% csrf_token %}
+                <div class="form-group">
+                    <input type="text" id="txtCedula" name="txtCedula" value="{{cliente.cedula}}"
+                        class="form-control" placeholder="Cédula" minlength="8" maxlength="8" required readonly>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="txtNombre" name="txtNombre" value="{{cliente.nombre}}"
+                        class="form-control" placeholder="Nombre" maxlength="20" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="txtDireccion" name="txtDireccion" value="{{cliente.direccion}}"
+                        class="form-control" placeholder="Dirección" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <input type="number" step="0.01" id="txtDeuda" name="txtDeuda" value="{{cliente.deuda}}"
+                        class="form-control" placeholder="Deuda" maxlength="20" required>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit">
+                        Guardar
+                        <span class="overlay"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
