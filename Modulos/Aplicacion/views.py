@@ -82,6 +82,7 @@ def registrar_compra(request):
                 cliente_obj.deuda += Decimal(alquiler_data["precio"]) * Decimal(alquiler_data["tiempo"])
                 cliente_obj.save()
 
+        messages.success(request, "Compra registrada exitosamente.")
         return redirect("/com/")
     return render(request, "compras.html", {"clientes": clientes, "productos": productos})
 
@@ -123,6 +124,7 @@ def registrarCliente(request):
 
     if not cliente.objects.filter(cedula=cedula).exists():
         Cliente = cliente.objects.create(cedula = cedula, nombre = nombre, direccion = direccion, deuda = deuda)
+        messages.success(request, "Cliente registrado exitosamente.")
 
     else:
         messages.error(request, "ERROR: El estudiante ya se encuentra registrado")
@@ -187,6 +189,7 @@ def registrarProducto(request):
     categoria = request.POST['txtCategoria']
 
     producto_obj = producto.objects.create(codigo = codigo, nombre = nombre, descripcion = descripcion, costo = costo, precio = precio, cantidad = cantidad, categoria = categoria)
+    messages.success(request, "Producto registrado exitosamente.")
 
     return redirect('/pro')
 
