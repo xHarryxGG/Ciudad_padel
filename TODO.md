@@ -1,5 +1,5 @@
-- [x] Update Modulos/Aplicacion/views.py to add success messages in registrarCliente, registrarProducto, and registrar_compra
-- [x] Update Modulos/Aplicacion/templates/clientes.html to use dynamic message classes
-- [x] Update Modulos/Aplicacion/templates/productos.html to use dynamic message classes
-- [x] Update Modulos/Aplicacion/templates/compras.html to use dynamic message classes
-- [ ] Test the changes
+- [x] Editar Modulos/Aplicacion/templates/compras.html para mantener el select de tipo de pago y agregar un botón para mostrar el método seleccionado
+- [x] Editar Modulos/Aplicacion/static/js/javascript.js para agregar funcionalidad al botón de actualizar método
+- [x] Verificar que la UI muestra el select y el botón correctamente
+- [x] Verificar que el valor seleccionado se envía correctamente al backend
+- [x] Probar flujo completo de compra para asegurar que no hay errores

@@ -4,8 +4,9 @@
     align-items: center;
     justify-content: center;
     width: 100%;
+    height: 100vh!important;
     gap: 20px; // Add gap between sections
-    margin: 20px 0;
+    margin: 20px 0px;
     padding: 0 120px;
 
     a {
@@ -69,6 +70,11 @@
 
     #reportes {
         background-color: #BB9AB3;
+    }
+
+    #movimientos {
+        background-color: #7FFFD4;
+        margin-bottom: 30px;
     }
 
 }

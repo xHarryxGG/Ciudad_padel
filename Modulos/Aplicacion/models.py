@@ -28,24 +28,38 @@ class producto(models.Model):
 
 # Modelo de Venta
 class venta(models.Model):
+    TIPO_PAGO_CHOICES = [
+        ('Efectivo', 'Efectivo'),
+        ('Punto', 'Punto'),
+        ('Pago Móvil', 'Pago Móvil'),
+        ('Divisas', 'Divisas'),
+    ]
     id = models.AutoField(primary_key=True)
     cliente = models.ForeignKey(cliente, on_delete=models.CASCADE)
     producto = models.ForeignKey(producto, on_delete=models.CASCADE)
     cantidad = models.PositiveIntegerField(default=1)
     monto = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     fecha = models.DateField(auto_now_add=True)
+    tipo_pago = models.CharField(max_length=20, choices=TIPO_PAGO_CHOICES, default='Divisas')
 
     def __str__(self):
         return f"Venta {self.id}: {self.cliente} - {self.producto} x{self.cantidad} ({self.fecha})"
 
 # Modelo de Deuda
 class deuda(models.Model):
+    TIPO_PAGO_CHOICES = [
+        ('Efectivo', 'Efectivo'),
+        ('Punto', 'Punto'),
+        ('Pago Móvil', 'Pago Móvil'),
+        ('Divisas', 'Divisas'),
+    ]
     id = models.AutoField(primary_key=True)
     cliente = models.ForeignKey(cliente, on_delete=models.CASCADE, related_name="deudas")
     producto = models.ForeignKey(producto, on_delete=models.CASCADE)
     cantidad = models.PositiveIntegerField(default=1)
     monto = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     fecha = models.DateField(auto_now_add=True)
+    tipo_pago = models.CharField(max_length=20, choices=TIPO_PAGO_CHOICES, default='Divisas')
 
     def __str__(self):
         return f"Deuda {self.id}: {self.cliente} - {self.producto} x{self.cantidad} ({self.fecha})"
@@ -97,3 +111,20 @@ class tasa_cambio(models.Model):
 
     def __str__(self):
         return f"Tasa: {self.tasa} VES/USD ({self.fecha_actualizacion})"
+
+# Modelo de Movimiento
+class movimiento(models.Model):
+    ACCION_CHOICES = [
+        ('Crear', 'Crear'),
+        ('Editar', 'Editar'),
+        ('Eliminar', 'Eliminar'),
+    ]
+    id = models.AutoField(primary_key=True)
+    modelo = models.CharField(max_length=50)  # e.g., 'venta', 'deuda', 'producto'
+    objeto_id = models.PositiveIntegerField()
+    accion = models.CharField(max_length=20, choices=ACCION_CHOICES)
+    descripcion = models.TextField()
+    fecha = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.accion} {self.modelo} {self.objeto_id} ({self.fecha})"

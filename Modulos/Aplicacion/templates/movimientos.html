@@ -1,0 +1,37 @@
+{% extends "./index.html" %}
+
+{% block title %} Gestión de Movimientos {% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-xl-16">
+        <h2 class="d-flex justify-content-center">Listado de Movimientos</h2>
+        <div class="table-responsive py-2">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th class="text-center">#</th>
+                        <th class="text-center">Modelo</th>
+                        <th class="text-center">ID Objeto</th>
+                        <th class="text-center">Acción</th>
+                        <th class="text-center">Descripción</th>
+                        <th class="text-center">Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in movimientos %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ m.modelo }}</td>
+                        <td>{{ m.objeto_id }}</td>
+                        <td>{{ m.accion }}</td>
+                        <td>{{ m.descripcion }}</td>
+                        <td>{{ m.fecha }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

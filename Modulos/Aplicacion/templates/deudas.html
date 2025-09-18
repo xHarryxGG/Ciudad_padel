@@ -16,6 +16,7 @@
                         <th class="text-center">Producto</th>
                         <th class="text-center">Cantidad</th>
                         <th class="text-center">Monto</th>
+                        <th class="text-center">Tipo de Pago</th>
                         <th class="text-center">Fecha</th>
                         <th class="text-center">Opciones</th>
                     </tr>
@@ -29,6 +30,7 @@
                         <td>{{c.producto}}</td>
                         <td>{{c.cantidad}}</td>
                         <td>{{c.monto}}</td>
+                        <td>{{c.tipo_pago}}</td>
                         <td>{{c.fecha}}</td>
                         <td>
                             <a href="../eliminarDeuda/{{c.id}}" class="btn btn-danger btnEliminacion">
@@ -45,6 +47,7 @@
                         <td>Alquiler {{a.turno}} ({{a.tiempo}}h)</td>
                         <td>1</td>
                         <td>{{a.monto}}</td>
+                        <td>-</td>
                         <td>{{a.fecha}}</td>
                         <td>
                             <a href="../eliminarAlquilerDeuda/{{a.id}}" class="btn btn-danger btnEliminacion">

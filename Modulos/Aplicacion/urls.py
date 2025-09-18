@@ -37,4 +37,7 @@ urlpatterns = [
 
     #-------------------reportes--------------------
     path("rep/", views.homeReportes, name="reportes"),
+
+    #-------------------movimientos--------------------
+    path("mov/", views.homeMovimientos, name="movimientos"),
 ]

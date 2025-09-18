@@ -48,6 +48,31 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             console.log('DOM cargado, inicializando event listeners para compras...');
 
+            // Función para actualizar método de pago
+            window.actualizarMetodo = function() {
+                console.log('button clicked');
+                const select = document.getElementById('tipo_pago_select');
+                const display = document.getElementById('metodo-pago-display');
+                if (select && display) {
+                    const selectedText = select.options[select.selectedIndex].text;
+                    display.textContent = 'Método de pago seleccionado: ' + selectedText;
+                    alert('Método actualizado: ' + selectedText);
+                } else {
+                    alert('Error: select or display not found');
+                }
+            };
+
+            // Agregar event listener al botón
+            const btn = document.getElementById('btn-actualizar-metodo');
+            console.log('button found:', btn);
+            if (btn) {
+                btn.addEventListener('click', actualizarMetodo);
+                console.log('event listener added to button');
+            }
+
+            // Agregar event listener al select para actualizar automáticamente
+            document.getElementById('tipo_pago_select')?.addEventListener('change', actualizarMetodo);
+
             // Print button
             document.getElementById('btn-imprimir')?.addEventListener('click', imprimirNota);
 
@@ -58,7 +83,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             document.getElementById('buscar-producto')?.addEventListener('keyup', filtrarProductos);
 
             // Botones de acción principales
-            document.querySelectorAll('.btn-guardar-accion').forEach(function(btn) {
+            const botones = document.querySelectorAll('.btn-guardar-accion');
+            console.log('Botones encontrados:', botones.length);
+            botones.forEach(function(btn) {
                 btn.addEventListener('click', guardarAccion);
             });
 
@@ -81,6 +108,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                     precioInput.value = '20.00'; // Example price for afternoon
                 }
             });
+
+
 
             console.log('Event listeners inicializados para compras');
 
@@ -354,6 +383,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
 
             function guardarAccion() {
+                console.log('guardarAccion called');
                 if (!clienteSeleccionado.cedula) {
                     alert('Debe seleccionar un cliente');
                     return;
@@ -419,6 +449,19 @@ document.addEventListener("DOMContentLoaded", async () => {
                     precioInput.value = alquiler.precio;
                     form.appendChild(precioInput);
                 });
+
+                // Add tipo_pago to form
+                const tipoPagoRadio = document.querySelector('input[name="tipo_pago"]:checked');
+                if (tipoPagoRadio) {
+                    console.log('Tipo de pago seleccionado:', tipoPagoRadio.value);
+                    const tipoPagoInput = document.createElement('input');
+                    tipoPagoInput.type = 'hidden';
+                    tipoPagoInput.name = 'tipo_pago';
+                    tipoPagoInput.value = tipoPagoRadio.value;
+                    form.appendChild(tipoPagoInput);
+                } else {
+                    console.log('No se seleccionó tipo de pago');
+                }
 
                 document.body.appendChild(form);
                 form.submit();

@@ -3,8 +3,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
 from django.contrib import messages
-from .models import cliente, producto, venta, deuda, tasa_cambio, alquiler, alquiler_venta, alquiler_deuda
-from django.db.models import Sum, F
+from .models import cliente, producto, venta, deuda, tasa_cambio, alquiler, alquiler_venta, alquiler_deuda, movimiento
+from django.db.models import Sum, F, Q
 from datetime import date, timedelta
 import json
 
@@ -51,33 +51,44 @@ def registrar_compra(request):
             messages.error(request, "Debe seleccionar al menos un producto o un alquiler.")
             return render(request, "compras.html", {"clientes": clientes, "productos": productos})
 
+        tipo_pago = request.POST.get("tipo_pago")
+        if not tipo_pago:
+            tipo_pago = "Divisas"
         for prod, cantidad in productos_seleccionados:
             prod.cantidad -= cantidad
             prod.save()
             if accion == "pagado":
-                venta.objects.create(cliente=cliente_obj, producto=prod, cantidad=cantidad, monto=prod.precio * cantidad)
+                venta_obj = venta.objects.create(cliente=cliente_obj, producto=prod, cantidad=cantidad, monto=prod.precio * cantidad, tipo_pago=tipo_pago)
+                venta_obj._skip_log = True
+                venta_obj.save()
             elif accion == "pendiente":
-                deuda.objects.create(cliente=cliente_obj, producto=prod, cantidad=cantidad, monto=prod.precio * cantidad)
+                deuda_obj = deuda.objects.create(cliente=cliente_obj, producto=prod, cantidad=cantidad, monto=prod.precio * cantidad, tipo_pago=tipo_pago)
+                deuda_obj._skip_log = True
+                deuda_obj.save()
                 cliente_obj.deuda += prod.precio * cantidad
                 cliente_obj.save()
 
         for alquiler_data in alquileres_seleccionados:
             if accion == "pagado":
-                alquiler_venta.objects.create(
+                alquiler_venta_obj = alquiler_venta.objects.create(
                     cliente=cliente_obj,
                     turno=alquiler_data["turno"],
                     tiempo=alquiler_data["tiempo"],
                     precio=alquiler_data["precio"],
                     monto=alquiler_data["precio"] * alquiler_data["tiempo"]
                 )
+                alquiler_venta_obj._skip_log = True
+                alquiler_venta_obj.save()
             elif accion == "pendiente":
-                alquiler_deuda.objects.create(
+                alquiler_deuda_obj = alquiler_deuda.objects.create(
                     cliente=cliente_obj,
                     turno=alquiler_data["turno"],
                     tiempo=alquiler_data["tiempo"],
                     precio=alquiler_data["precio"],
                     monto=alquiler_data["precio"] * alquiler_data["tiempo"]
                 )
+                alquiler_deuda_obj._skip_log = True
+                alquiler_deuda_obj.save()
                 from decimal import Decimal
                 cliente_obj.deuda += Decimal(alquiler_data["precio"]) * Decimal(alquiler_data["tiempo"])
                 cliente_obj.save()
@@ -303,7 +314,8 @@ def eliminarDeuda(request, id):
         producto=Deuda.producto,
         cantidad=Deuda.cantidad,
         monto=Deuda.producto.precio * Deuda.cantidad,
-        fecha=Deuda.fecha
+        fecha=Deuda.fecha,
+        tipo_pago=Deuda.tipo_pago
     )
 
     cliente_obj.deuda -= amount
@@ -363,6 +375,21 @@ def homeReportes(request):
     week_ago = today - timedelta(days=7)
     month_ago = today - timedelta(days=30)
 
+    # Get date range from request
+    start_date = request.GET.get('start_date')
+    end_date = request.GET.get('end_date')
+
+    if start_date and end_date:
+        try:
+            start_date = date.fromisoformat(start_date)
+            end_date = date.fromisoformat(end_date)
+        except ValueError:
+            start_date = month_ago
+            end_date = today
+    else:
+        start_date = month_ago
+        end_date = today
+
     # Ganancia diaria productos
     daily_profit_ventas = venta.objects.filter(fecha=today).aggregate(
         total=Sum((F('producto__precio') - F('producto__costo')) * F('cantidad'))
@@ -399,9 +426,25 @@ def homeReportes(request):
 
     monthly_profit = monthly_profit_ventas + monthly_profit_alquileres
 
-    # Productos más vendidos
+    # Ganancia en el rango seleccionado
+    range_profit_ventas = venta.objects.filter(fecha__gte=start_date, fecha__lte=end_date).aggregate(
+        total=Sum((F('producto__precio') - F('producto__costo')) * F('cantidad'))
+    )['total'] or 0
+
+    range_profit_alquileres = alquiler_venta.objects.filter(fecha__gte=start_date, fecha__lte=end_date).aggregate(
+        total=Sum(F('precio') * F('tiempo'))
+    )['total'] or 0
+
+    range_profit = range_profit_ventas + range_profit_alquileres
+
+    # Deudas totales en el rango
+    total_debts = deuda.objects.filter(fecha__gte=start_date, fecha__lte=end_date).aggregate(
+        total=Sum(F('monto'))
+    )['total'] or 0
+
+    # Productos más vendidos en el rango
     best_selling = producto.objects.annotate(
-        total_vendido=Sum('venta__cantidad')
+        total_vendido=Sum('venta__cantidad', filter=Q(venta__fecha__gte=start_date, venta__fecha__lte=end_date))
     ).filter(total_vendido__gt=0).order_by('-total_vendido')[:10]
 
     # Datos para gráfica semanal (últimos 7 días)
@@ -426,12 +469,22 @@ def homeReportes(request):
         'daily_profit': daily_profit,
         'weekly_profit': weekly_profit,
         'monthly_profit': monthly_profit,
+        'range_profit': range_profit,
+        'total_debts': total_debts,
         'best_selling': best_selling,
         'weekly_labels': json.dumps(labels),
         'weekly_data': json.dumps(weekly_data),
         'best_selling_json': json.dumps(best_selling_list),
+        'start_date': start_date.isoformat(),
+        'end_date': end_date.isoformat(),
     }
     return render(request, "reportes.html", context)
+
+# ------------------Movimientos-----------------------
+
+def homeMovimientos(request):
+    movimientos = movimiento.objects.all().order_by('-fecha')
+    return render(request, "movimientos.html", {"movimientos": movimientos})
 
 
 
